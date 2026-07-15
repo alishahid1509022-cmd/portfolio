@@ -1,0 +1,329 @@
+/**
+ * Reusable utility classes for the design system.
+ * Use alongside Tailwind utilities; avoid one-off styles in components.
+ */
+
+@layer utilities {
+  /* ─── Layout ─────────────────────────────────────────────── */
+  .container-app {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .container-narrow {
+    @apply mx-auto w-full max-w-3xl px-4 sm:px-6;
+  }
+
+  .section-padding {
+    @apply py-22 md:py-30;
+  }
+
+  .section-padding-sm {
+    @apply py-18 md:py-22;
+  }
+
+  .section-padding-lg {
+    @apply py-26 md:py-section-lg;
+  }
+
+  /* ─── Typography ─────────────────────────────────────────── */
+  .text-display-2xl {
+    @apply font-display text-display-2xl font-semibold tracking-tight text-foreground;
+  }
+
+  .text-display-xl {
+    @apply font-display text-display-xl font-semibold tracking-tight text-foreground;
+  }
+
+  .text-display-lg {
+    @apply font-display text-display-lg font-semibold tracking-tight text-foreground;
+  }
+
+  .text-heading-xl {
+    @apply font-heading text-heading-xl font-semibold tracking-tight text-foreground;
+  }
+
+  .text-heading-lg {
+    @apply font-heading text-heading-lg font-semibold tracking-tight text-foreground;
+  }
+
+  .text-heading-md {
+    @apply font-heading text-heading-md font-semibold tracking-tight text-foreground;
+  }
+
+  .text-heading-sm {
+    @apply font-heading text-heading-sm font-medium text-foreground;
+  }
+
+  .text-body-lg {
+    @apply text-body-lg text-foreground-muted;
+  }
+
+  .text-body-md {
+    @apply text-body-md text-foreground-muted;
+  }
+
+  .text-body-sm {
+    @apply text-body-sm text-foreground-muted;
+  }
+
+  .text-caption {
+    @apply text-caption text-foreground-subtle;
+  }
+
+  .text-overline {
+    @apply text-overline font-medium uppercase text-foreground-subtle;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent;
+  }
+
+  .text-gradient-subtle {
+    @apply bg-gradient-to-r from-foreground to-foreground-muted bg-clip-text text-transparent;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Legacy aliases */
+  .heading-xl {
+    @apply text-display-lg;
+  }
+
+  .heading-lg {
+    @apply text-heading-xl;
+  }
+
+  .heading-md {
+    @apply text-heading-lg;
+  }
+
+  .body-lg {
+    @apply text-body-lg;
+  }
+
+  .body-md {
+    @apply text-body-md;
+  }
+
+  .label-sm {
+    @apply text-overline;
+  }
+
+  /* ─── Surfaces ───────────────────────────────────────────── */
+  .surface-base {
+    @apply bg-surface;
+  }
+
+  .surface-elevated {
+    @apply bg-surface-elevated shadow-card;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-border bg-surface shadow-card;
+  }
+
+  .surface-glass {
+    @apply rounded-2xl border border-border-subtle bg-surface/70 backdrop-blur-xl;
+  }
+
+  .surface-overlay {
+    @apply rounded-2xl border border-border-strong bg-surface-overlay shadow-elevated;
+  }
+
+  /* ─── Interactive / Hover ────────────────────────────────── */
+  .focus-ring {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+  }
+
+  .transition-default {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .transition-fast {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hover-lift {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .hover-lift:active {
+    transform: translateY(0);
+  }
+
+  .hover-glow {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hover-glow:hover {
+    box-shadow: var(--shadow-glow-sm);
+  }
+
+  .hover-border-accent {
+    border-color: var(--color-border);
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hover-border-accent:hover {
+    border-color: var(--color-border-accent);
+  }
+
+  .hover-scale-subtle {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hover-scale-subtle:hover {
+    transform: scale(1.02);
+  }
+
+  .hover-scale-subtle:active {
+    transform: scale(0.99);
+  }
+
+  .hover-brighten {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .hover-brighten:hover {
+    filter: brightness(1.08);
+  }
+
+  .link-underline {
+    @apply relative text-foreground-muted hover:text-foreground;
+    transition-property: color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .link-underline::after {
+    @apply absolute bottom-0 left-0 h-px w-0 bg-primary content-[''];
+    transition-property: width;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .link-underline:hover::after {
+    @apply w-full;
+  }
+
+  .link-luxury {
+    @apply relative inline-flex items-center gap-1 text-foreground-muted hover:text-primary;
+    transition-property: color;
+    transition-duration: var(--duration-normal);
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  /* ─── Animations ─────────────────────────────────────────── */
+  .animate-in {
+    animation: fade-up var(--duration-slow) var(--ease-out-expo) forwards;
+  }
+
+  .animate-fade-in {
+    animation: fade-in var(--duration-slow) var(--ease-out-expo) forwards;
+  }
+
+  .animate-scale-in {
+    animation: scale-in var(--duration-normal) var(--ease-out-expo) forwards;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.04) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.5s linear infinite;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 3s var(--ease-luxury) infinite;
+  }
+
+  .animate-glow {
+    animation: glow 4s var(--ease-luxury) infinite;
+  }
+
+  .animate-gradient {
+    background-size: 200% auto;
+    animation: gradient-shift 6s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .animate-float-reverse {
+    animation: float-y-reverse 7s ease-in-out infinite;
+  }
+
+  .animate-blob {
+    animation: blob-move 12s ease-in-out infinite;
+  }
+
+  .animate-scroll-bounce {
+    animation: scroll-bounce 2s ease-in-out infinite;
+  }
+
+  .animate-cursor-blink {
+    animation: cursor-blink 1s step-end infinite;
+  }
+
+  .animate-ring-pulse {
+    animation: ring-pulse 2.5s var(--ease-out-expo) infinite;
+  }
+
+  .stagger-1 { animation-delay: 100ms; }
+  .stagger-2 { animation-delay: 200ms; }
+  .stagger-3 { animation-delay: 300ms; }
+  .stagger-4 { animation-delay: 400ms; }
+  .stagger-5 { animation-delay: 500ms; }
+
+  /* ─── Dividers & Accents ─────────────────────────────────── */
+  .divider {
+    @apply h-px w-full bg-border;
+  }
+
+  .divider-vertical {
+    @apply h-full w-px bg-border;
+  }
+
+  .accent-line {
+    @apply h-px w-12 bg-gradient-to-r from-primary to-transparent;
+  }
+
+  .accent-dot {
+    @apply size-1.5 rounded-full bg-primary;
+  }
+
+  /* ─── Accessibility ──────────────────────────────────────── */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    @apply sr-only;
+  }
+}

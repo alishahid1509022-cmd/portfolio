@@ -1,0 +1,301 @@
+/**
+ * Design System — single source of truth for all tokens.
+ * Consumed by Tailwind via @theme and mirrored in src/utils/theme.js.
+ *
+ * Aesthetic: dark-first, minimal, premium luxury.
+ */
+
+@theme {
+  /* ─── Typography ─────────────────────────────────────────── */
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Playfair Display', 'Georgia', serif;
+  --font-heading: 'Playfair Display', 'Georgia', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+
+  --text-display-2xl: 4.5rem;
+  --text-display-2xl--line-height: 1.05;
+  --text-display-2xl--letter-spacing: -0.03em;
+
+  --text-display-xl: 3.75rem;
+  --text-display-xl--line-height: 1.08;
+  --text-display-xl--letter-spacing: -0.025em;
+
+  --text-display-lg: 3rem;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+
+  --text-heading-xl: 2.25rem;
+  --text-heading-xl--line-height: 1.15;
+  --text-heading-xl--letter-spacing: -0.02em;
+
+  --text-heading-lg: 1.875rem;
+  --text-heading-lg--line-height: 1.2;
+  --text-heading-lg--letter-spacing: -0.015em;
+
+  --text-heading-md: 1.5rem;
+  --text-heading-md--line-height: 1.25;
+  --text-heading-md--letter-spacing: -0.01em;
+
+  --text-heading-sm: 1.25rem;
+  --text-heading-sm--line-height: 1.3;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.7;
+
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.65;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.6;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+  --text-caption--letter-spacing: 0.04em;
+
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1.4;
+  --text-overline--letter-spacing: 0.14em;
+
+  /* ─── Color Palette ──────────────────────────────────────── */
+  /* Backgrounds */
+  --color-background: #060608;
+  --color-background-secondary: #0b0b0e;
+  --color-background-tertiary: #101014;
+
+  /* Surfaces */
+  --color-surface: #121216;
+  --color-surface-elevated: #18181e;
+  --color-surface-overlay: #1f1f26;
+  --color-surface-hover: #22222a;
+
+  /* Borders */
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-border-subtle: rgb(255 255 255 / 0.04);
+  --color-border-strong: rgb(255 255 255 / 0.14);
+  --color-border-accent: rgb(212 188 138 / 0.25);
+
+  /* Text */
+  --color-foreground: #f5f5f4;
+  --color-foreground-muted: #a8a8ad;
+  --color-foreground-subtle: #6e6e73;
+  --color-foreground-faint: #45454a;
+  --color-foreground-inverse: #060608;
+
+  /* Brand — champagne gold */
+  --color-primary: #d4bc8a;
+  --color-primary-hover: #e8d4a8;
+  --color-primary-active: #c4a872;
+  --color-primary-muted: rgb(212 188 138 / 0.12);
+  --color-primary-subtle: rgb(212 188 138 / 0.06);
+  --color-primary-foreground: #060608;
+
+  /* Accent — warm amber */
+  --color-accent: #c9a87c;
+  --color-accent-hover: #dbb992;
+  --color-accent-muted: rgb(201 168 124 / 0.14);
+  --color-accent-subtle: rgb(201 168 124 / 0.06);
+
+  /* Semantic */
+  --color-success: #6ee7a0;
+  --color-success-muted: rgb(110 231 160 / 0.12);
+  --color-warning: #f5c76a;
+  --color-warning-muted: rgb(245 199 106 / 0.12);
+  --color-error: #f08787;
+  --color-error-muted: rgb(240 135 135 / 0.12);
+  --color-info: #87b4f0;
+  --color-info-muted: rgb(135 180 240 / 0.12);
+
+  /* ─── Spacing ────────────────────────────────────────────── */
+  --spacing-4_5: 1.125rem;
+  --spacing-13: 3.25rem;
+  --spacing-15: 3.75rem;
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+  --spacing-26: 6.5rem;
+  --spacing-30: 7.5rem;
+  --spacing-section: 7.5rem;
+  --spacing-section-sm: 5rem;
+  --spacing-section-lg: 10rem;
+
+  /* ─── Border Radius ──────────────────────────────────────── */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+  --radius-full: 9999px;
+
+  /* ─── Shadows ────────────────────────────────────────────── */
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 4px 16px -4px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 8px 32px -8px rgb(0 0 0 / 0.55);
+  --shadow-xl: 0 16px 48px -12px rgb(0 0 0 / 0.6);
+  --shadow-2xl: 0 24px 64px -16px rgb(0 0 0 / 0.65);
+  --shadow-inner: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-inner-strong: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-card: 0 4px 24px -4px rgb(0 0 0 / 0.45), var(--shadow-inner);
+  --shadow-elevated: 0 12px 40px -8px rgb(0 0 0 / 0.55), var(--shadow-inner);
+  --shadow-glow: 0 0 48px -12px var(--color-primary-muted);
+  --shadow-glow-accent: 0 0 48px -12px var(--color-accent-muted);
+  --shadow-glow-sm: 0 0 24px -8px var(--color-primary-muted);
+
+  /* ─── Motion ─────────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-luxury: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
+
+  /* ─── Animations ─────────────────────────────────────────── */
+  --animate-fade-in: fade-in var(--duration-slow) var(--ease-out-expo) forwards;
+  --animate-fade-up: fade-up var(--duration-slow) var(--ease-out-expo) forwards;
+  --animate-fade-down: fade-down var(--duration-slow) var(--ease-out-expo) forwards;
+  --animate-scale-in: scale-in var(--duration-normal) var(--ease-out-expo) forwards;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --animate-pulse-soft: pulse-soft 3s var(--ease-luxury) infinite;
+  --animate-glow: glow 4s var(--ease-luxury) infinite;
+}
+
+/* CSS custom properties for non-Tailwind usage (Framer Motion, inline styles) */
+:root {
+  --color-background: #060608;
+  --color-background-secondary: #0b0b0e;
+  --color-background-tertiary: #101014;
+  --color-surface: #121216;
+  --color-surface-elevated: #18181e;
+  --color-surface-overlay: #1f1f26;
+  --color-surface-hover: #22222a;
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-border-subtle: rgb(255 255 255 / 0.04);
+  --color-border-strong: rgb(255 255 255 / 0.14);
+  --color-border-accent: rgb(212 188 138 / 0.25);
+  --color-foreground: #f5f5f4;
+  --color-foreground-muted: #a8a8ad;
+  --color-foreground-subtle: #6e6e73;
+  --color-foreground-faint: #45454a;
+  --color-foreground-inverse: #060608;
+  --color-primary: #d4bc8a;
+  --color-primary-hover: #e8d4a8;
+  --color-primary-active: #c4a872;
+  --color-primary-muted: rgb(212 188 138 / 0.12);
+  --color-primary-subtle: rgb(212 188 138 / 0.06);
+  --color-primary-foreground: #060608;
+  --color-accent: #c9a87c;
+  --color-accent-hover: #dbb992;
+  --color-accent-muted: rgb(201 168 124 / 0.14);
+  --color-accent-subtle: rgb(201 168 124 / 0.06);
+  --color-success: #6ee7a0;
+  --color-success-muted: rgb(110 231 160 / 0.12);
+  --color-warning: #f5c76a;
+  --color-warning-muted: rgb(245 199 106 / 0.12);
+  --color-error: #f08787;
+  --color-error-muted: rgb(240 135 135 / 0.12);
+  --color-info: #87b4f0;
+  --color-info-muted: rgb(135 180 240 / 0.12);
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Playfair Display', 'Georgia', serif;
+  --font-heading: 'Playfair Display', 'Georgia', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-luxury: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 4px 16px -4px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 8px 32px -8px rgb(0 0 0 / 0.55);
+  --shadow-xl: 0 16px 48px -12px rgb(0 0 0 / 0.6);
+  --shadow-2xl: 0 24px 64px -16px rgb(0 0 0 / 0.65);
+  --shadow-inner: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-inner-strong: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-card: 0 4px 24px -4px rgb(0 0 0 / 0.45), var(--shadow-inner);
+  --shadow-elevated: 0 12px 40px -8px rgb(0 0 0 / 0.55), var(--shadow-inner);
+  --shadow-glow: 0 0 48px -12px var(--color-primary-muted);
+  --shadow-glow-accent: 0 0 48px -12px var(--color-accent-muted);
+  --shadow-glow-sm: 0 0 24px -8px var(--color-primary-muted);
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+  --radius-full: 9999px;
+}
+
+/**
+ * Light theme — activated via [data-theme="light"] on <html>.
+ * Overrides the same custom properties so every Tailwind utility
+ * (bg-background, text-foreground, border-border, shadow-card, etc.)
+ * automatically resolves to the light palette without touching components.
+ */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-background: #fbfaf8;
+  --color-background-secondary: #f4f2ee;
+  --color-background-tertiary: #ececE6;
+
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f7f5f0;
+  --color-surface-overlay: #ffffff;
+  --color-surface-hover: #f0eee8;
+
+  --color-border: rgb(10 10 10 / 0.09);
+  --color-border-subtle: rgb(10 10 10 / 0.05);
+  --color-border-strong: rgb(10 10 10 / 0.16);
+  --color-border-accent: rgb(150 111 41 / 0.35);
+
+  --color-foreground: #17171a;
+  --color-foreground-muted: #53535c;
+  --color-foreground-subtle: #74747c;
+  --color-foreground-faint: #a3a3ab;
+  --color-foreground-inverse: #fbfaf8;
+
+  --color-primary: #a9822f;
+  --color-primary-hover: #8f6c24;
+  --color-primary-active: #755921;
+  --color-primary-muted: rgb(169 130 47 / 0.14);
+  --color-primary-subtle: rgb(169 130 47 / 0.07);
+  --color-primary-foreground: #fffdf9;
+
+  --color-accent: #97723e;
+  --color-accent-hover: #7f5f34;
+  --color-accent-muted: rgb(151 114 62 / 0.16);
+  --color-accent-subtle: rgb(151 114 62 / 0.07);
+
+  --color-success: #1a8f4c;
+  --color-success-muted: rgb(26 143 76 / 0.12);
+  --color-warning: #a5730a;
+  --color-warning-muted: rgb(165 115 10 / 0.12);
+  --color-error: #cf3a3a;
+  --color-error-muted: rgb(207 58 58 / 0.1);
+  --color-info: #2160cf;
+  --color-info-muted: rgb(33 96 207 / 0.1);
+
+  --shadow-xs: 0 1px 2px rgb(20 16 8 / 0.06);
+  --shadow-sm: 0 2px 8px -2px rgb(20 16 8 / 0.08);
+  --shadow-md: 0 4px 16px -4px rgb(20 16 8 / 0.1);
+  --shadow-lg: 0 8px 32px -8px rgb(20 16 8 / 0.12);
+  --shadow-xl: 0 16px 48px -12px rgb(20 16 8 / 0.14);
+  --shadow-2xl: 0 24px 64px -16px rgb(20 16 8 / 0.16);
+  --shadow-inner: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --shadow-inner-strong: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  --shadow-card: 0 4px 24px -4px rgb(20 16 8 / 0.08), var(--shadow-inner);
+  --shadow-elevated: 0 12px 40px -8px rgb(20 16 8 / 0.12), var(--shadow-inner);
+  --shadow-glow: 0 0 48px -12px var(--color-primary-muted);
+  --shadow-glow-accent: 0 0 48px -12px var(--color-accent-muted);
+  --shadow-glow-sm: 0 0 24px -8px var(--color-primary-muted);
+}
