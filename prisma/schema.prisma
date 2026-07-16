@@ -1,0 +1,54 @@
+// Prisma schema for the portfolio's Supabase Postgres database.
+// Connection URL lives in prisma.config.ts (Prisma ORM v7+).
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Messages submitted through the portfolio's Contact section.
+/// Mirrors the `public.contact_messages` table created in Supabase.
+/// `status` is a plain text column ("pending" | "resolved") enforced by a
+/// DB check constraint rather than a native Postgres enum, to keep it a
+/// simple match for the hand-applied Supabase migration.
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("pending")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
+}
+
+/// Admin profile linked 1:1 with a Supabase Auth user (auth.users.id).
+/// Only ever seeded via scripts/seed-admin.ts — never created from the UI.
+model Profile {
+  id        String   @id @db.Uuid
+  email     String
+  fullName  String?  @map("full_name")
+  role      String   @default("admin")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("profiles")
+}
+
+/// One row per login attempt (success or failure), used purely for
+/// IP-based rate limiting on /api/login. Rows are pruned automatically —
+/// only the last RATE_LIMIT_WINDOW_MINUTES of history is ever needed.
+model LoginAttempt {
+  id          String   @id @default(uuid()) @db.Uuid
+  ip          String
+  email       String?
+  success     Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([ip, createdAt])
+  @@map("login_attempts")
+}

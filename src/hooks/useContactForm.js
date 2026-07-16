@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { submitContactMessage } from '@/services/contactApi'
 import { sendContactEmail } from '@/services/emailjs'
 
 const INITIAL_VALUES = { name: '', email: '', subject: '', message: '' }
@@ -34,7 +35,10 @@ function validate(values) {
 }
 
 /**
- * Contact form state, validation, and EmailJS-ready submission handling.
+ * Contact form state, validation, and submission handling.
+ * On submit: persists the message to the database (Prisma -> Supabase),
+ * then best-effort fires an EmailJS notification (failures there don't
+ * affect the success state, since the message is already saved).
  * Status transitions: idle -> submitting -> success | error.
  */
 export function useContactForm() {
@@ -75,10 +79,14 @@ export function useContactForm() {
     setStatus('submitting')
 
     try {
-      await sendContactEmail(values)
+      await submitContactMessage(values)
       setStatus('success')
       setValues(INITIAL_VALUES)
       setTouched({})
+
+      sendContactEmail(values).catch((err) => {
+        console.warn('Email notification failed (message was still saved):', err)
+      })
     } catch (err) {
       setStatus('error')
       console.error('Contact form submission failed:', err)
