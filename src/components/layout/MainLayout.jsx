@@ -1,8 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { motion } from 'framer-motion'
 import { cn } from '@/utils'
 import { ScrollProgressBar, BackToTop, CustomCursor } from '@/components/common'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
+
+// Lazy: chat pulls in the Supabase client only when this chunk loads.
+const ChatWidget = lazy(() => import('@/components/chat/ChatWidget'))
 
 function MainLayout({ children, className, navbarProps }) {
   return (
@@ -32,6 +36,9 @@ function MainLayout({ children, className, navbarProps }) {
 
       <Footer />
       <BackToTop />
+      <Suspense fallback={null}>
+        <ChatWidget />
+      </Suspense>
     </div>
   )
 }

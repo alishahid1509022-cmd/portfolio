@@ -5,6 +5,7 @@ import AdminLayout from '@/components/layout/AdminLayout'
 import Login from '@/pages/Login'
 import Dashboard from './Dashboard'
 import Queries from './Queries'
+import Chat from './Chat'
 
 /**
  * Everything that depends on Supabase Auth (login + the protected admin
@@ -46,6 +47,7 @@ function AdminArea() {
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="queries" element={<Queries />} />
+          <Route path="chat" element={<Chat />} />
         </Route>
       </Routes>
     </AdminStateProvider>

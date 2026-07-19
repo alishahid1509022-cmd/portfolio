@@ -1,11 +1,18 @@
 import { NavLink } from 'react-router-dom'
-import { FaGauge, FaEnvelopeOpenText, FaRightFromBracket, FaArrowLeft } from 'react-icons/fa6'
+import {
+  FaGauge,
+  FaEnvelopeOpenText,
+  FaComments,
+  FaRightFromBracket,
+  FaArrowLeft,
+} from 'react-icons/fa6'
 import { cn } from '@/utils'
 import { useAuth } from '@/hooks/useAuth'
 
 const NAV_ITEMS = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: FaGauge },
   { to: '/admin/queries', label: 'Contact Queries', icon: FaEnvelopeOpenText },
+  { to: '/admin/chat', label: 'Live Chat', icon: FaComments },
 ]
 
 function Sidebar({ onNavigate }) {
