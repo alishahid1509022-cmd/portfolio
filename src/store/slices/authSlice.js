@@ -57,7 +57,7 @@ export const signIn = createAsyncThunk(
     await dispatch(refreshAal())
 
     return {
-      mfa: body.mfa || 'setup',
+      mfa: body.mfa || 'ok',
       factorId: body.factorId || null,
     }
   },
@@ -172,6 +172,67 @@ export const confirmMfaEnrollment = createAsyncThunk(
   },
 )
 
+/**
+ * Disables 2FA after confirming a current authenticator code, then unenrolls
+ * every verified TOTP factor on the account.
+ */
+export const disableMfa = createAsyncThunk(
+  'auth/disableMfa',
+  async ({ code }, { dispatch, rejectWithValue }) => {
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
+    if (factorsError) {
+      return rejectWithValue({ message: factorsError.message, reason: 'mfa_failed' })
+    }
+
+    const verified = factors?.totp || []
+    if (verified.length === 0) {
+      await dispatch(refreshAal())
+      return null
+    }
+
+    const factorId = verified[0].id
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+      factorId,
+    })
+    if (challengeError) {
+      return rejectWithValue({
+        message: challengeError.message || 'Could not verify the code.',
+        reason: 'mfa_failed',
+      })
+    }
+
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId,
+      challengeId: challenge.id,
+      code: code.trim(),
+    })
+    if (verifyError) {
+      return rejectWithValue({
+        message: 'Invalid or expired code. Please try again.',
+        reason: 'mfa_invalid',
+      })
+    }
+
+    const { data: latest } = await supabase.auth.mfa.listFactors()
+    const toRemove = [...(latest?.totp || []), ...(latest?.all || [])].filter(
+      (factor, index, arr) => arr.findIndex((item) => item.id === factor.id) === index,
+    )
+
+    for (const factor of toRemove) {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id })
+      if (error) {
+        return rejectWithValue({
+          message: error.message || 'Could not disable 2FA.',
+          reason: 'mfa_failed',
+        })
+      }
+    }
+
+    await dispatch(refreshAal())
+    return null
+  },
+)
+
 export const signOut = createAsyncThunk('auth/signOut', async () => {
   await supabase.auth.signOut()
 })
@@ -266,6 +327,15 @@ export const selectAuthStatus = (state) => state.auth?.status ?? 'loading'
 export const selectUser = (state) => state.auth?.session?.user ?? null
 export const selectIsAdmin = (state) => state.auth?.profile?.role === 'admin'
 export const selectAal = (state) => state.auth?.aal ?? { currentLevel: null, nextLevel: null }
+/** True when the account has MFA enrolled (must complete a TOTP challenge). */
+export const selectMfaEnabled = (state) => state.auth?.aal?.nextLevel === 'aal2'
+/** True when MFA is either off, or already satisfied for this session. */
+export const selectIsMfaSatisfied = (state) => {
+  const aal = state.auth?.aal
+  if (!aal?.nextLevel) return true
+  if (aal.nextLevel !== 'aal2') return true
+  return aal.currentLevel === 'aal2'
+}
 export const selectIsMfaVerified = (state) => state.auth?.aal?.currentLevel === 'aal2'
 
 export default authSlice.reducer

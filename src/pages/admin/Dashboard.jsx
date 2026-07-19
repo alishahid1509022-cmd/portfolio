@@ -11,6 +11,7 @@ import {
 import { Card } from '@/components/ui'
 import { useAdminMessages } from '@/hooks/useAdminMessages'
 import { useAuth } from '@/hooks/useAuth'
+import MfaSettingsCard from '@/components/auth/MfaSettingsCard'
 
 function formatDate(isoString) {
   try {
@@ -96,6 +97,10 @@ function Dashboard() {
             <StatCard label="Total contacts" value={stats.total} icon={FaEnvelopeOpenText} tone="primary" index={0} />
             <StatCard label="Pending / unresponded" value={stats.pending} icon={FaClock} tone="warning" index={1} />
             <StatCard label="Resolved / completed" value={stats.resolved} icon={FaCircleCheck} tone="success" index={2} />
+          </div>
+
+          <div className="mt-10">
+            <MfaSettingsCard />
           </div>
 
           <div className="mt-10">

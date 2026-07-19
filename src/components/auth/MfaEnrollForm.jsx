@@ -6,7 +6,7 @@ import { Button, InputField } from '@/components/ui'
  * First-time TOTP enrollment: shows QR + secret, then verifies a code to
  * activate the factor and upgrade the session to AAL2.
  */
-function MfaEnrollForm({ beginEnrollment, onConfirm, onBack, confirming }) {
+function MfaEnrollForm({ beginEnrollment, onConfirm, onBack, confirming, backLabel }) {
   const [factorId, setFactorId] = useState('')
   const [qrCode, setQrCode] = useState('')
   const [secret, setSecret] = useState('')
@@ -115,7 +115,7 @@ function MfaEnrollForm({ beginEnrollment, onConfirm, onBack, confirming }) {
           onClick={onBack}
           className="text-body-sm w-full text-center text-foreground-subtle transition-colors hover:text-foreground"
         >
-          Cancel and sign out
+          {backLabel || 'Cancel'}
         </button>
       )}
     </form>

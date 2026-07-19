@@ -10,12 +10,11 @@ function FullScreenSpinner() {
 }
 
 /**
- * Guards admin routes: requires an authenticated Supabase session, an admin
- * profile, AND a completed MFA challenge (AAL2). Password-only (AAL1)
- * sessions are sent back to /login to finish 2FA.
+ * Guards admin routes: requires an authenticated admin session. If 2FA is
+ * enabled on the account, the session must also be MFA-verified (AAL2).
  */
 function ProtectedRoute({ children }) {
-  const { status, isAdmin, isMfaVerified, signOut } = useAuth()
+  const { status, isAdmin, isMfaSatisfied, signOut } = useAuth()
   const location = useLocation()
 
   if (status === 'loading') {
@@ -31,7 +30,7 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/login" state={{ from: location, reason: 'not-admin' }} replace />
   }
 
-  if (!isMfaVerified) {
+  if (!isMfaSatisfied) {
     return <Navigate to="/login" state={{ from: location, reason: 'mfa' }} replace />
   }
 

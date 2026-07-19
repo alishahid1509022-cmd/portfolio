@@ -3,7 +3,6 @@ import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FaLock, FaArrowLeft, FaCircleExclamation, FaHourglassHalf } from 'react-icons/fa6'
 import { Button, InputField } from '@/components/ui'
-import MfaEnrollForm from '@/components/auth/MfaEnrollForm'
 import MfaVerifyForm from '@/components/auth/MfaVerifyForm'
 import { useAuth } from '@/hooks/useAuth'
 import { useRecaptcha } from '@/hooks/useRecaptcha'
@@ -29,18 +28,16 @@ function Login() {
   const {
     status,
     isAdmin,
-    isMfaVerified,
+    isMfaSatisfied,
     signIn,
     completeMfa,
-    beginMfaEnrollment,
-    finishMfaEnrollment,
     signOut,
   } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const { getToken: getRecaptchaToken } = useRecaptcha()
 
-  const [step, setStep] = useState('password') // password | mfa | setup
+  const [step, setStep] = useState('password') // password | mfa
   const [factorId, setFactorId] = useState(null)
   const [values, setValues] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
@@ -67,9 +64,10 @@ function Login() {
     return () => clearInterval(interval)
   }, [lockedUntil])
 
-  // Resume MFA mid-flow if the user refreshed with an AAL1 admin session.
+  // Resume MFA mid-flow if the user refreshed with an AAL1 admin session
+  // while 2FA is enabled on the account.
   useEffect(() => {
-    if (status !== 'authenticated' || !isAdmin || isMfaVerified) return
+    if (status !== 'authenticated' || !isAdmin || isMfaSatisfied) return
     if (step !== 'password') return
 
     let active = true
@@ -81,23 +79,21 @@ function Login() {
         if ((data?.totp || []).length > 0) {
           setFactorId(data.totp[0].id)
           setStep('mfa')
-        } else {
-          setStep('setup')
         }
       } catch {
-        setStep('setup')
+        // Leave on password step; ProtectedRoute will send them back if needed.
       }
     })()
 
     return () => {
       active = false
     }
-  }, [status, isAdmin, isMfaVerified, step])
+  }, [status, isAdmin, isMfaSatisfied, step])
 
   const secondsRemaining = lockedUntil ? Math.max(0, Math.ceil((lockedUntil - now) / 1000)) : 0
   const isLocked = lockedUntil !== null && secondsRemaining > 0
 
-  if (status === 'authenticated' && isAdmin && isMfaVerified) {
+  if (status === 'authenticated' && isAdmin && isMfaSatisfied) {
     const redirectTo = location.state?.from?.pathname || '/admin/dashboard'
     return <Navigate to={redirectTo} replace />
   }
@@ -141,7 +137,7 @@ function Login() {
       if (result.mfa === 'required') {
         setStep('mfa')
       } else {
-        setStep('setup')
+        goToDashboard()
       }
     } catch (error) {
       if (error.reason === 'rate_limited' && error.retryAfterSeconds) {
@@ -158,16 +154,6 @@ function Login() {
     setSubmitting(true)
     try {
       await completeMfa(factorId, code)
-      goToDashboard()
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const handleMfaEnrollConfirm = async (enrollFactorId, code) => {
-    setSubmitting(true)
-    try {
-      await finishMfaEnrollment(enrollFactorId, code)
       goToDashboard()
     } finally {
       setSubmitting(false)
@@ -197,7 +183,7 @@ function Login() {
               </div>
               <h1 className="text-heading-md">Admin login</h1>
               <p className="text-body-sm mt-2 text-foreground-subtle">
-                Sign in with your password, then confirm with your authenticator app.
+                Sign in with your admin email and password.
               </p>
 
               {formError && (
@@ -266,15 +252,6 @@ function Login() {
               onSubmit={handleMfaVerify}
               onBack={handleBackToPassword}
               submitting={submitting}
-            />
-          )}
-
-          {step === 'setup' && (
-            <MfaEnrollForm
-              beginEnrollment={beginMfaEnrollment}
-              onConfirm={handleMfaEnrollConfirm}
-              onBack={handleBackToPassword}
-              confirming={submitting}
             />
           )}
 

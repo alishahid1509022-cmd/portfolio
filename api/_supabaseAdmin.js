@@ -19,18 +19,30 @@ export const supabaseAuthClient = createClient(supabaseUrl, anonKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 })
 
+async function userHasVerifiedTotp(userId) {
+  try {
+    const { data, error } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId })
+    if (error) return false
+    const list = data?.factors || data?.totp || []
+    return list.some(
+      (factor) =>
+        factor.status === 'verified' &&
+        (!factor.factor_type || factor.factor_type === 'totp' || factor.factorType === 'totp'),
+    )
+  } catch {
+    return false
+  }
+}
+
 /**
  * Verifies the request's `Authorization: Bearer <supabase-jwt>` header and
- * confirms the user has an admin profile AND has completed MFA (AAL2).
- * Returns `{ user, profile }` on success, or `null` otherwise.
+ * confirms the user has an admin profile. If 2FA is enabled on the account,
+ * the token must be AAL2. Returns `{ user, profile }` on success, or `null`.
  */
 export async function requireAdmin(req) {
   const header = req.headers.authorization || ''
   const [scheme, token] = header.split(' ')
   if (scheme !== 'Bearer' || !token) return null
-
-  // Password-only sessions (aal1) cannot call admin APIs.
-  if (getAalFromAccessToken(token) !== 'aal2') return null
 
   const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token)
   if (userError || !userData?.user) return null
@@ -42,6 +54,9 @@ export async function requireAdmin(req) {
     .single()
 
   if (profileError || profile?.role !== 'admin') return null
+
+  const mfaEnabled = await userHasVerifiedTotp(userData.user.id)
+  if (mfaEnabled && getAalFromAccessToken(token) !== 'aal2') return null
 
   return { user: userData.user, profile }
 }

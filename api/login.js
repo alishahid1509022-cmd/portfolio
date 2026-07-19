@@ -15,10 +15,10 @@ const GENERIC_ERROR_MESSAGE = 'Something went wrong signing you in. Please try a
  *   3. Admin-role check
  *
  * Returns a session at AAL1 plus an `mfa` field:
- *   - "required" → user must enter a TOTP code (factor already enrolled)
- *   - "setup"    → user must enroll an authenticator app (first time)
+ *   - "required" → user must enter a TOTP code (2FA enabled on the account)
+ *   - "ok"       → no TOTP enrolled; password-only access is allowed
  *
- * Full admin access (APIs + dashboard) still requires AAL2 after MFA verify.
+ * When 2FA is enabled, admin APIs still require AAL2 after MFA verify.
  */
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -74,7 +74,8 @@ export default async function handler(req, res) {
   }
 
   // Determine whether this admin already has a verified TOTP factor.
-  let mfa = 'setup'
+  // MFA is optional — if none are enrolled, password-only login is enough.
+  let mfa = 'ok'
   let factorId = null
   try {
     const { data: factorsData, error: factorsError } = await supabaseAdmin.auth.admin.mfa.listFactors({

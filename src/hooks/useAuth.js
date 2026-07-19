@@ -2,10 +2,13 @@ import { useCallback } from 'react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
   confirmMfaEnrollment,
+  disableMfa,
   selectAal,
   selectAuthStatus,
   selectIsAdmin,
+  selectIsMfaSatisfied,
   selectIsMfaVerified,
+  selectMfaEnabled,
   selectProfile,
   selectSession,
   selectUser,
@@ -36,6 +39,8 @@ export function useAuth() {
   const status = useAppSelector(selectAuthStatus)
   const aal = useAppSelector(selectAal)
   const isMfaVerified = useAppSelector(selectIsMfaVerified)
+  const mfaEnabled = useAppSelector(selectMfaEnabled)
+  const isMfaSatisfied = useAppSelector(selectIsMfaSatisfied)
 
   const signIn = useCallback(
     async (email, password, recaptchaToken) => {
@@ -78,6 +83,17 @@ export function useAuth() {
     [dispatch],
   )
 
+  const turnOffMfa = useCallback(
+    async (code) => {
+      try {
+        await dispatch(disableMfa({ code })).unwrap()
+      } catch (payload) {
+        throw toAuthError(payload)
+      }
+    },
+    [dispatch],
+  )
+
   const signOut = useCallback(async () => {
     await dispatch(signOutThunk()).unwrap()
   }, [dispatch])
@@ -90,10 +106,13 @@ export function useAuth() {
     status,
     aal,
     isMfaVerified,
+    mfaEnabled,
+    isMfaSatisfied,
     signIn,
     completeMfa,
     beginMfaEnrollment,
     finishMfaEnrollment,
+    turnOffMfa,
     signOut,
   }
 }
