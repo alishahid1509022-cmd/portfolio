@@ -5,8 +5,9 @@ import { ScrollProgressBar, BackToTop, CustomCursor } from '@/components/common'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 
-// Lazy: chat pulls in the Supabase client only when this chunk loads.
+// Lazy widgets: chat pulls Supabase; AI assistant hits /api/ai-assistant.
 const ChatWidget = lazy(() => import('@/components/chat/ChatWidget'))
+const AiAssistantWidget = lazy(() => import('@/components/ai/AiAssistantWidget'))
 
 function MainLayout({ children, className, navbarProps }) {
   return (
@@ -36,6 +37,9 @@ function MainLayout({ children, className, navbarProps }) {
 
       <Footer />
       <BackToTop />
+      <Suspense fallback={null}>
+        <AiAssistantWidget />
+      </Suspense>
       <Suspense fallback={null}>
         <ChatWidget />
       </Suspense>
