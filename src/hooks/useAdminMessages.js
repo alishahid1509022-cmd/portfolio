@@ -1,44 +1,40 @@
-import { useCallback, useEffect, useState } from 'react'
-import { fetchContactMessages, updateContactMessageStatus } from '@/services/adminApi'
-
-const POLL_INTERVAL_MS = 15000
+import { useCallback } from 'react'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import {
+  fetchMessages,
+  selectAdminMessages,
+  selectAdminMessagesError,
+  selectAdminMessagesRefreshing,
+  updateMessageStatus,
+} from '@/store/slices/adminMessagesSlice'
 
 /**
- * Loads all contact messages for the admin area and keeps them fresh via
- * polling. Shared by the Dashboard (aggregate stats) and Queries (full
- * list + status updates) pages so both stay in sync.
+ * Reads admin contact messages from the Redux store. Polling is owned by
+ * AdminStateProvider so Dashboard and Queries share one live feed.
  */
 export function useAdminMessages() {
-  const [messages, setMessages] = useState(null)
-  const [error, setError] = useState('')
-  const [refreshing, setRefreshing] = useState(false)
+  const dispatch = useAppDispatch()
+  const messages = useAppSelector(selectAdminMessages)
+  const error = useAppSelector(selectAdminMessagesError)
+  const refreshing = useAppSelector(selectAdminMessagesRefreshing)
 
-  const load = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setRefreshing(true)
-    try {
-      const data = await fetchContactMessages()
-      setMessages(data.messages)
-      setError('')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      if (!silent) setRefreshing(false)
-    }
-  }, [])
+  const refresh = useCallback(
+    async (options) => {
+      // Guard against onClick event objects being passed as the first arg.
+      const silent = options && typeof options === 'object' && 'silent' in options
+        ? Boolean(options.silent)
+        : false
+      await dispatch(fetchMessages({ silent }))
+    },
+    [dispatch],
+  )
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- see note in Admin dashboard: async fetch, state only touched after await.
-    load({ silent: true })
-    const interval = setInterval(() => load({ silent: true }), POLL_INTERVAL_MS)
-    return () => clearInterval(interval)
-  }, [load])
+  const setStatus = useCallback(
+    async (id, status) => {
+      await dispatch(updateMessageStatus({ id, status })).unwrap()
+    },
+    [dispatch],
+  )
 
-  const setStatus = useCallback(async (id, status) => {
-    await updateContactMessageStatus(id, status)
-    setMessages((prev) =>
-      prev ? prev.map((message) => (message.id === id ? { ...message, status } : message)) : prev,
-    )
-  }, [])
-
-  return { messages, error, refreshing, refresh: load, setStatus }
+  return { messages, error, refreshing, refresh, setStatus }
 }

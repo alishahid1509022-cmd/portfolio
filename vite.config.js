@@ -25,6 +25,8 @@ export default defineConfig({
           if (id.includes('@supabase/')) {
             return 'supabase-vendor'
           }
+          // Redux Toolkit is used by the public theme slice too, so it
+          // stays in the shared vendor chunk (not the admin-only Supabase one).
           return 'vendor'
         },
       },

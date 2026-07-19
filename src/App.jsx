@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
+import { Provider } from 'react-redux'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import ThemeProvider from '@/context/ThemeContext'
+import { store } from '@/store'
+import ThemeSync from '@/store/ThemeSync'
 import { LoadingScreen } from '@/components/common'
 import MainLayout from '@/components/layout/MainLayout'
 import Home from '@/pages/Home'
@@ -11,7 +13,8 @@ const AdminArea = lazy(() => import('@/pages/admin/AdminArea'))
 
 function App() {
   return (
-    <ThemeProvider>
+    <Provider store={store}>
+      <ThemeSync />
       <LoadingScreen />
       <BrowserRouter>
         <Routes>
@@ -41,7 +44,7 @@ function App() {
           />
         </Routes>
       </BrowserRouter>
-    </ThemeProvider>
+    </Provider>
   )
 }
 

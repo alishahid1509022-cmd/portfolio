@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import AuthProvider from '@/context/AuthContext'
+import AdminStateProvider from '@/store/AdminStateProvider'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
 import AdminLayout from '@/components/layout/AdminLayout'
 import Login from '@/pages/Login'
@@ -11,28 +11,29 @@ import Queries from './Queries'
  * dashboard) lives behind this single lazy-loaded chunk, so the public
  * homepage never has to download the Supabase SDK.
  *
+ * AdminStateProvider injects the auth + adminMessages Redux slices and
+ * starts the Supabase listener — replacing the old AuthProvider Context.
+ *
  * This component is mounted at two different outer routes in App.jsx:
  * an exact "/login" and a wildcard "/admin/*". A nested <Routes> here
  * matches against the *remaining* pathname after the outer match's
- * pathnameBase is stripped ("/login" -> "/admin" respectively), which
- * differs per mount point — so a single shared <Routes> tree with
- * absolute paths ("/login", "/admin") can never match both. Instead we
- * branch on the exact login path directly, and only use a (correctly
- * relative) nested <Routes> for the "/admin/*" side.
+ * pathnameBase is stripped, which differs per mount point — so we
+ * branch on the exact login path directly, and only use a relative
+ * nested <Routes> for the "/admin/*" side.
  */
 function AdminArea() {
   const location = useLocation()
 
   if (location.pathname === '/login') {
     return (
-      <AuthProvider>
+      <AdminStateProvider>
         <Login />
-      </AuthProvider>
+      </AdminStateProvider>
     )
   }
 
   return (
-    <AuthProvider>
+    <AdminStateProvider>
       <Routes>
         <Route
           path="/"
@@ -47,7 +48,7 @@ function AdminArea() {
           <Route path="queries" element={<Queries />} />
         </Route>
       </Routes>
-    </AuthProvider>
+    </AdminStateProvider>
   )
 }
 

@@ -1,10 +1,25 @@
-import { useContext } from 'react'
-import { ThemeContext } from '@/context/theme-context'
+import { useCallback } from 'react'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import {
+  selectTheme,
+  setTheme as setThemeAction,
+  toggleTheme as toggleThemeAction,
+} from '@/store/slices/themeSlice'
 
 export function useTheme() {
-  const context = useContext(ThemeContext)
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider')
-  }
-  return context
+  const theme = useAppSelector(selectTheme)
+  const dispatch = useAppDispatch()
+
+  const toggleTheme = useCallback(() => {
+    dispatch(toggleThemeAction())
+  }, [dispatch])
+
+  const setTheme = useCallback(
+    (next) => {
+      dispatch(setThemeAction(next))
+    },
+    [dispatch],
+  )
+
+  return { theme, toggleTheme, setTheme }
 }
