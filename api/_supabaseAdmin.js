@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { getAalFromAccessToken } from './_aal.js'
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -20,13 +21,16 @@ export const supabaseAuthClient = createClient(supabaseUrl, anonKey, {
 
 /**
  * Verifies the request's `Authorization: Bearer <supabase-jwt>` header and
- * confirms the user has an admin profile. Returns `{ user, profile }` on
- * success, or `null` if unauthenticated / not an admin.
+ * confirms the user has an admin profile AND has completed MFA (AAL2).
+ * Returns `{ user, profile }` on success, or `null` otherwise.
  */
 export async function requireAdmin(req) {
   const header = req.headers.authorization || ''
   const [scheme, token] = header.split(' ')
   if (scheme !== 'Bearer' || !token) return null
+
+  // Password-only sessions (aal1) cannot call admin APIs.
+  if (getAalFromAccessToken(token) !== 'aal2') return null
 
   const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token)
   if (userError || !userData?.user) return null

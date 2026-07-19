@@ -9,15 +9,16 @@ const GENERIC_CREDENTIALS_MESSAGE = 'Incorrect email or password.'
 const GENERIC_ERROR_MESSAGE = 'Something went wrong signing you in. Please try again.'
 
 /**
- * POST /api/login — the ONLY way the admin can authenticate. Proxies the
- * actual Supabase Auth password grant, but gates it behind:
- *   1. IP-based rate limiting (5 attempts / 15 min, see _rateLimit.js)
- *   2. Server-side reCAPTCHA v3 verification (never trust the client)
- *   3. An admin-role check on the resulting profile
+ * POST /api/login — password step of admin auth. Proxies Supabase Auth behind:
+ *   1. IP-based rate limiting
+ *   2. Server-side reCAPTCHA v3
+ *   3. Admin-role check
  *
- * Every response is a clean, generic message — raw Supabase/Postgres
- * errors, attempt counts, or reCAPTCHA scores are never sent to the
- * frontend, only logged server-side.
+ * Returns a session at AAL1 plus an `mfa` field:
+ *   - "required" → user must enter a TOTP code (factor already enrolled)
+ *   - "setup"    → user must enroll an authenticator app (first time)
+ *
+ * Full admin access (APIs + dashboard) still requires AAL2 after MFA verify.
  */
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -27,7 +28,6 @@ export default async function handler(req, res) {
 
   const ip = getClientIp(req)
 
-  // 1. Rate limit — checked before touching reCAPTCHA or Supabase at all.
   const rateLimit = await checkRateLimit(ip)
   if (rateLimit.blocked) {
     res.setHeader('Retry-After', String(rateLimit.retryAfterSeconds))
@@ -45,18 +45,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Please enter your email and password.' })
   }
 
-  // 2. reCAPTCHA — must pass before we ever call Supabase with credentials.
   const recaptchaOk = await verifyRecaptcha(recaptchaToken, 'login')
   if (!recaptchaOk) {
     await recordAttempt(ip, email, false)
     return res.status(400).json({ error: RECAPTCHA_MESSAGE, reason: 'recaptcha' })
   }
 
-  // 3. Actual credential check, proxied through our own backend so steps
-  // 1 and 2 above can't be bypassed by calling Supabase directly... except
-  // Supabase Auth is still reachable directly from the browser with the
-  // anon key. That's an inherent limitation of client-side Supabase Auth;
-  // this endpoint is what the app's own login form uses.
   const { data, error } = await supabaseAuthClient.auth.signInWithPassword({ email, password })
 
   if (error || !data?.session) {
@@ -67,8 +61,6 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: message, reason: 'invalid_credentials' })
   }
 
-  // 4. Defense in depth — only an admin profile may receive a session,
-  // even though this project is designed to have exactly one user.
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
     .select('id, email, full_name, role')
@@ -81,8 +73,37 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: GENERIC_CREDENTIALS_MESSAGE, reason: 'invalid_credentials' })
   }
 
+  // Determine whether this admin already has a verified TOTP factor.
+  let mfa = 'setup'
+  let factorId = null
+  try {
+    const { data: factorsData, error: factorsError } = await supabaseAdmin.auth.admin.mfa.listFactors({
+      userId: data.user.id,
+    })
+    if (!factorsError) {
+      const list = factorsData?.factors || factorsData?.totp || []
+      const verified = list.filter(
+        (factor) =>
+          factor.status === 'verified' &&
+          (!factor.factor_type || factor.factor_type === 'totp' || factor.factorType === 'totp'),
+      )
+      if (verified.length > 0) {
+        mfa = 'required'
+        factorId = verified[0].id
+      }
+    }
+  } catch (factorsLookupError) {
+    console.error('Failed to list MFA factors:', factorsLookupError)
+  }
+
+  // Password step succeeded — clear the IP lockout so a correct password
+  // isn't punished while the user is typing their authenticator code.
   await recordAttempt(ip, email, true)
   await clearAttempts(ip)
 
-  return res.status(200).json({ session: data.session })
+  return res.status(200).json({
+    session: data.session,
+    mfa,
+    factorId,
+  })
 }

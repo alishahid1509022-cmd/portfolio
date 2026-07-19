@@ -17,11 +17,18 @@ export const loadProfile = createAsyncThunk('auth/loadProfile', async (userId) =
   return error ? null : data
 })
 
+export const refreshAal = createAsyncThunk('auth/refreshAal', async () => {
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (error) throw error
+  return {
+    currentLevel: data.currentLevel,
+    nextLevel: data.nextLevel,
+  }
+})
+
 export const signIn = createAsyncThunk(
   'auth/signIn',
-  async ({ email, password, recaptchaToken }, { rejectWithValue }) => {
-    // Routed through /api/login so every attempt goes through server-side
-    // reCAPTCHA verification and IP rate limiting first.
+  async ({ email, password, recaptchaToken }, { dispatch, rejectWithValue }) => {
     const response = await fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -47,6 +54,120 @@ export const signIn = createAsyncThunk(
       return rejectWithValue({ message: setSessionError.message })
     }
 
+    await dispatch(refreshAal())
+
+    return {
+      mfa: body.mfa || 'setup',
+      factorId: body.factorId || null,
+    }
+  },
+)
+
+export const verifyMfa = createAsyncThunk(
+  'auth/verifyMfa',
+  async ({ factorId, code }, { dispatch, rejectWithValue }) => {
+    let resolvedFactorId = factorId
+
+    if (!resolvedFactorId) {
+      const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors()
+      if (factorsError) {
+        return rejectWithValue({ message: factorsError.message, reason: 'mfa_failed' })
+      }
+      resolvedFactorId = factors?.totp?.[0]?.id
+    }
+
+    if (!resolvedFactorId) {
+      return rejectWithValue({
+        message: 'No authenticator is set up for this account.',
+        reason: 'mfa_failed',
+      })
+    }
+
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+      factorId: resolvedFactorId,
+    })
+    if (challengeError) {
+      return rejectWithValue({
+        message: challengeError.message || 'Could not start verification.',
+        reason: 'mfa_failed',
+      })
+    }
+
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId: resolvedFactorId,
+      challengeId: challenge.id,
+      code: code.trim(),
+    })
+
+    if (verifyError) {
+      return rejectWithValue({
+        message: 'Invalid or expired code. Please try again.',
+        reason: 'mfa_invalid',
+      })
+    }
+
+    await dispatch(refreshAal())
+    return null
+  },
+)
+
+export const startMfaEnrollment = createAsyncThunk(
+  'auth/startMfaEnrollment',
+  async (_, { rejectWithValue }) => {
+    // Remove leftover unverified factors so enroll always starts clean.
+    const { data: factors } = await supabase.auth.mfa.listFactors()
+    const unverified = (factors?.all || []).filter((factor) => factor.status !== 'verified')
+    await Promise.all(
+      unverified.map((factor) => supabase.auth.mfa.unenroll({ factorId: factor.id })),
+    )
+
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'Admin authenticator',
+    })
+
+    if (error) {
+      return rejectWithValue({
+        message: error.message || 'Could not start authenticator setup.',
+        reason: 'mfa_failed',
+      })
+    }
+
+    return {
+      factorId: data.id,
+      qrCode: data.totp.qr_code,
+      secret: data.totp.secret,
+    }
+  },
+)
+
+export const confirmMfaEnrollment = createAsyncThunk(
+  'auth/confirmMfaEnrollment',
+  async ({ factorId, code }, { dispatch, rejectWithValue }) => {
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+      factorId,
+    })
+    if (challengeError) {
+      return rejectWithValue({
+        message: challengeError.message || 'Could not verify the code.',
+        reason: 'mfa_failed',
+      })
+    }
+
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId,
+      challengeId: challenge.id,
+      code: code.trim(),
+    })
+
+    if (verifyError) {
+      return rejectWithValue({
+        message: 'Invalid or expired code. Please try again.',
+        reason: 'mfa_invalid',
+      })
+    }
+
+    await dispatch(refreshAal())
     return null
   },
 )
@@ -61,6 +182,10 @@ const authSlice = createSlice({
     session: null,
     profile: null,
     status: 'loading',
+    aal: {
+      currentLevel: null,
+      nextLevel: null,
+    },
   },
   reducers: {
     setSession(state, action) {
@@ -72,15 +197,28 @@ const authSlice = createSlice({
     setAuthStatus(state, action) {
       state.status = action.payload
     },
+    setAal(state, action) {
+      state.aal = action.payload
+    },
   },
   extraReducers: (builder) => {
-    builder.addCase(loadProfile.fulfilled, (state, action) => {
-      state.profile = action.payload
-    })
+    builder
+      .addCase(loadProfile.fulfilled, (state, action) => {
+        state.profile = action.payload
+      })
+      .addCase(refreshAal.fulfilled, (state, action) => {
+        state.aal = action.payload
+      })
+      .addCase(signOut.fulfilled, (state) => {
+        state.session = null
+        state.profile = null
+        state.status = 'unauthenticated'
+        state.aal = { currentLevel: null, nextLevel: null }
+      })
   },
 })
 
-export const { setSession, setProfile, setAuthStatus } = authSlice.actions
+export const { setSession, setProfile, setAuthStatus, setAal } = authSlice.actions
 
 /**
  * Boots the Supabase session listener and hydrates auth state into the store.
@@ -93,6 +231,9 @@ export function startAuthListener(dispatch) {
     if (!active) return
     dispatch(setSession(data.session))
     await dispatch(loadProfile(data.session?.user?.id))
+    if (data.session) {
+      await dispatch(refreshAal())
+    }
     if (active) {
       dispatch(setAuthStatus(data.session ? 'authenticated' : 'unauthenticated'))
     }
@@ -105,8 +246,10 @@ export function startAuthListener(dispatch) {
     dispatch(setSession(nextSession))
     if (nextSession?.user?.id) {
       await dispatch(loadProfile(nextSession.user.id))
+      await dispatch(refreshAal())
     } else {
       dispatch(setProfile(null))
+      dispatch(setAal({ currentLevel: null, nextLevel: null }))
     }
     dispatch(setAuthStatus(nextSession ? 'authenticated' : 'unauthenticated'))
   })
@@ -122,5 +265,7 @@ export const selectProfile = (state) => state.auth?.profile ?? null
 export const selectAuthStatus = (state) => state.auth?.status ?? 'loading'
 export const selectUser = (state) => state.auth?.session?.user ?? null
 export const selectIsAdmin = (state) => state.auth?.profile?.role === 'admin'
+export const selectAal = (state) => state.auth?.aal ?? { currentLevel: null, nextLevel: null }
+export const selectIsMfaVerified = (state) => state.auth?.aal?.currentLevel === 'aal2'
 
 export default authSlice.reducer

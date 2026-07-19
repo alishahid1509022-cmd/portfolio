@@ -10,13 +10,12 @@ function FullScreenSpinner() {
 }
 
 /**
- * Guards admin routes: requires an authenticated Supabase session AND a
- * linked `profiles` row with role === 'admin'. Anything else bounces to
- * /login (a signed-in-but-non-admin user is signed out defensively, since
- * this project intentionally only ever has one admin account).
+ * Guards admin routes: requires an authenticated Supabase session, an admin
+ * profile, AND a completed MFA challenge (AAL2). Password-only (AAL1)
+ * sessions are sent back to /login to finish 2FA.
  */
 function ProtectedRoute({ children }) {
-  const { status, isAdmin, signOut } = useAuth()
+  const { status, isAdmin, isMfaVerified, signOut } = useAuth()
   const location = useLocation()
 
   if (status === 'loading') {
@@ -30,6 +29,10 @@ function ProtectedRoute({ children }) {
   if (!isAdmin) {
     signOut()
     return <Navigate to="/login" state={{ from: location, reason: 'not-admin' }} replace />
+  }
+
+  if (!isMfaVerified) {
+    return <Navigate to="/login" state={{ from: location, reason: 'mfa' }} replace />
   }
 
   return children

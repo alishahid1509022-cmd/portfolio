@@ -1,18 +1,31 @@
 import { useCallback } from 'react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import {
+  confirmMfaEnrollment,
+  selectAal,
   selectAuthStatus,
   selectIsAdmin,
+  selectIsMfaVerified,
   selectProfile,
   selectSession,
   selectUser,
   signIn as signInThunk,
   signOut as signOutThunk,
+  startMfaEnrollment,
+  verifyMfa,
 } from '@/store/slices/authSlice'
 
+function toAuthError(payload) {
+  const error = new Error(
+    payload?.message || 'Something went wrong signing you in. Please try again.',
+  )
+  error.reason = payload?.reason
+  error.retryAfterSeconds = payload?.retryAfterSeconds
+  return error
+}
+
 /**
- * Compatibility hook over the Redux auth slice. Keeps the same API the
- * Login / ProtectedRoute / Sidebar / Dashboard components already expect.
+ * Compatibility hook over the Redux auth slice, including MFA helpers.
  */
 export function useAuth() {
   const dispatch = useAppDispatch()
@@ -21,18 +34,45 @@ export function useAuth() {
   const profile = useAppSelector(selectProfile)
   const isAdmin = useAppSelector(selectIsAdmin)
   const status = useAppSelector(selectAuthStatus)
+  const aal = useAppSelector(selectAal)
+  const isMfaVerified = useAppSelector(selectIsMfaVerified)
 
   const signIn = useCallback(
     async (email, password, recaptchaToken) => {
       try {
-        await dispatch(signInThunk({ email, password, recaptchaToken })).unwrap()
+        return await dispatch(signInThunk({ email, password, recaptchaToken })).unwrap()
       } catch (payload) {
-        const error = new Error(
-          payload?.message || 'Something went wrong signing you in. Please try again.',
-        )
-        error.reason = payload?.reason
-        error.retryAfterSeconds = payload?.retryAfterSeconds
-        throw error
+        throw toAuthError(payload)
+      }
+    },
+    [dispatch],
+  )
+
+  const completeMfa = useCallback(
+    async (factorId, code) => {
+      try {
+        await dispatch(verifyMfa({ factorId, code })).unwrap()
+      } catch (payload) {
+        throw toAuthError(payload)
+      }
+    },
+    [dispatch],
+  )
+
+  const beginMfaEnrollment = useCallback(async () => {
+    try {
+      return await dispatch(startMfaEnrollment()).unwrap()
+    } catch (payload) {
+      throw toAuthError(payload)
+    }
+  }, [dispatch])
+
+  const finishMfaEnrollment = useCallback(
+    async (factorId, code) => {
+      try {
+        await dispatch(confirmMfaEnrollment({ factorId, code })).unwrap()
+      } catch (payload) {
+        throw toAuthError(payload)
       }
     },
     [dispatch],
@@ -48,7 +88,12 @@ export function useAuth() {
     profile,
     isAdmin,
     status,
+    aal,
+    isMfaVerified,
     signIn,
+    completeMfa,
+    beginMfaEnrollment,
+    finishMfaEnrollment,
     signOut,
   }
 }
