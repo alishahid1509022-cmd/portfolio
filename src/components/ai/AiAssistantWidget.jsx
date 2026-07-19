@@ -28,7 +28,7 @@ function AiAssistantWidget() {
             <div className="flex items-center justify-between border-b border-border-subtle bg-surface-elevated/60 px-4 py-3">
               <div>
                 <p className="text-body-sm font-semibold text-foreground">Ask Ali&apos;s AI</p>
-                <p className="text-caption text-foreground-subtle">Powered by Gemini</p>
+                <p className="text-caption text-foreground-subtle">Ask about my work</p>
               </div>
               <button
                 type="button"
